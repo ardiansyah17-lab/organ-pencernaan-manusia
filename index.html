@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistem Pencernaan 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ceria, jelas, seperti guru yang sabar bercerita kepada anak kelas 5.
+   IDEA: panggung sinar-X: tubuh kaca di ruang gelap, organ berwarna, Si Nasi berjalan di dalamnya diiringi musik.
+   PICTURE: model 3D tubuh dan saluran pencernaan yang bisa disentuh per bagian, dengan jam perjalanan.
+   COLOUR and TYPE: panggung ungu tua, organ koral-oranye, aksen kuning cerah; Baloo 2 untuk judul, Nunito untuk teks.
+   LAYOUT: layar pembuka, panggung 3D + panel penjelasan + tombol besar, materi, lalu evaluasi satu per satu. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16101b);--ink:light-dark(#2a1838,#f3ebf7);--mute:light-dark(#66566f,#b8a8c3);--card:light-dark(#faf4fd,#221a29);--line:light-dark(#ebdff1,#3a2d44);--plum:#2a1838;--sun:#ffcf3f;--coral:#ff6b5a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+body.lock{overflow:hidden}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4vw,42px)}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 18px;border-radius:16px;border:0;font-weight:800;font-size:16px;background:#ffffff1c;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff30}
+.btn:hover{background:#ffffff2c}
+.go{background:var(--sun)!important;color:#2a1838!important;box-shadow:0 5px 0 #c99a12!important}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #c99a12!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="lock">
+
+<style>
+#intro{position:fixed;inset:0;z-index:60;overflow:auto;background:radial-gradient(ellipse at 75% 30%,#5a3478 0%,#2a1838 55%,#1b0f24 100%);color:#fff;display:grid;place-items:center;padding:clamp(20px,4vw,48px)}
+#intro[hidden]{display:none}
+.in{max-width:1140px;width:100%;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(20px,4vw,48px);align-items:center}
+.in small{display:inline-block;background:#ffffff1a;padding:5px 12px;border-radius:99px;font-weight:800;color:var(--sun);font-size:14.5px}
+.in h1{font-size:clamp(36px,5.4vw,60px);margin:14px 0 12px;animation:pop .7s cubic-bezier(.2,1.4,.4,1) both}
+.in h1 em{font-style:normal;color:var(--sun)}
+.in p{margin:0 0 16px;font-size:18px;color:#e6d8ee;max-width:56ch}
+.goal{background:#ffffff12;border-radius:20px;padding:16px 20px;margin:0 0 22px}
+.goal b{font-family:"Baloo 2",sans-serif;font-size:19px;color:var(--sun)}
+.goal ol{margin:6px 0 0;padding-left:22px}.goal li{margin:4px 0}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.cta .go{font-size:20px;min-height:58px;padding:10px 30px;border-radius:18px}
+.note{font-size:14px;color:#c9b6d6;margin-top:12px}
+.art{width:100%;max-width:480px;justify-self:center}
+.bob{animation:bob 2.6s ease-in-out infinite;transform-origin:320px 330px}
+.wave{animation:wave 1.2s ease-in-out infinite;transform-origin:392px 312px}
+.draw{stroke-dasharray:14 18;animation:flow 1.4s linear infinite}
+@keyframes pop{from{opacity:0;transform:scale(.85)}}
+@keyframes bob{50%{transform:translateY(-10px)}}
+@keyframes wave{50%{transform:rotate(-22deg)}}
+@keyframes flow{to{stroke-dashoffset:-32}}
+@media(max-width:820px){.in{grid-template-columns:minmax(0,1fr)}.art{max-width:300px;order:-1}.in p{font-size:16.5px}}
+</style>
+<div id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+ <div class="in">
+  <div>
+   <small>Media Pembelajaran IPAS · Kelas 5</small>
+   <h1 id="introTitle">Ayo Kita Jelajahi <em>Sistem Pencernaan</em> Manusia!</h1>
+   <p>Halo, aku <b>Si Nasi</b>! Ikuti aku berpetualang dari mulut sampai keluar dari tubuh. Kamu akan melihat apa yang terjadi di setiap organ, dan berapa lama aku berada di sana.</p>
+   <div class="goal"><b>Tujuan belajar hari ini</b><ol><li>Menyebutkan organ pencernaan dan urutannya.</li><li>Menjelaskan fungsi setiap organ dan bagian-bagiannya.</li><li>Mengetahui berapa lama makanan dicerna dan cara menjaga kesehatan pencernaan.</li></ol></div>
+   <div class="cta"><button class="btn go" id="begin" type="button">Ayo Mulai! ▶</button><button class="btn" id="beginQuiz" type="button">Kerjakan Evaluasi</button></div>
+   <div class="note">Musik akan menyala. Kamu bisa mematikannya kapan saja dengan tombol Musik.</div>
+  </div>
+  <svg class="art" viewBox="0 0 440 440" role="img" aria-label="Si Nasi melambai di samping gambar saluran pencernaan">
+   <circle cx="220" cy="220" r="210" fill="#ffffff0d"/>
+   <g fill="#bfe0ff1f" stroke="#bfe0ff99" stroke-width="3">
+    <circle cx="160" cy="78" r="54"/>
+    <path d="M134 128h52v16q62 6 72 42l-6 212q-2 30-40 34H112q-38-4-40-34l-6-212q10-36 68-42z"/>
+   </g>
+   <circle cx="142" cy="70" r="7" fill="#fff"/><circle cx="178" cy="70" r="7" fill="#fff"/>
+   <path id="tract" d="M160 100L162 188C170 204 206 196 207 226C208 256 170 262 150 248C130 238 110 262 122 272L200 280C216 284 214 300 196 302L124 306C108 310 110 326 126 328L196 332C212 336 210 352 194 354L132 358C118 362 150 372 160 382L160 424" fill="none" stroke="#ff8f7a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+   <path class="draw" d="M160 100L162 188C170 204 206 196 207 226C208 256 170 262 150 248C130 238 110 262 122 272L200 280C216 284 214 300 196 302L124 306C108 310 110 326 126 328L196 332C212 336 210 352 194 354L132 358C118 362 150 372 160 382L160 424" fill="none" stroke="#ffe0d8" stroke-width="3" stroke-linecap="round"/>
+   <circle r="9" fill="#fffaf0" stroke="#e7d7b8" stroke-width="2"><animateMotion dur="7s" repeatCount="indefinite" rotate="0"><mpath href="#tract"/></animateMotion></circle>
+   <g class="bob">
+    <ellipse cx="322" cy="410" rx="64" ry="10" fill="#00000040"/>
+    <path class="wave" d="M390 318q22-18 26-46" stroke="#fffaf0" stroke-width="16" stroke-linecap="round" fill="none"/>
+    <path d="M252 330q-20 8-26 30" stroke="#fffaf0" stroke-width="16" stroke-linecap="round" fill="none"/>
+    <circle cx="320" cy="330" r="76" fill="#fffaf0" stroke="#eadcc0" stroke-width="4"/>
+    <g fill="#efe3c8"><ellipse cx="282" cy="292" rx="8" ry="4" transform="rotate(-30 282 292)"/><ellipse cx="360" cy="284" rx="8" ry="4" transform="rotate(25 360 284)"/><ellipse cx="300" cy="380" rx="8" ry="4" transform="rotate(15 300 380)"/><ellipse cx="350" cy="378" rx="8" ry="4" transform="rotate(-20 350 378)"/><ellipse cx="320" cy="270" rx="8" ry="4"/><ellipse cx="380" cy="340" rx="7" ry="4" transform="rotate(70 380 340)"/></g>
+    <circle cx="296" cy="318" r="15" fill="#fff" stroke="#2a1838" stroke-width="2"/><circle cx="344" cy="318" r="15" fill="#fff" stroke="#2a1838" stroke-width="2"/>
+    <circle cx="299" cy="321" r="8" fill="#2a1838"/><circle cx="347" cy="321" r="8" fill="#2a1838"/>
+    <circle cx="302" cy="317" r="3" fill="#fff"/><circle cx="350" cy="317" r="3" fill="#fff"/>
+    <ellipse cx="278" cy="346" rx="11" ry="7" fill="#ff9aa8" opacity=".7"/><ellipse cx="362" cy="346" rx="11" ry="7" fill="#ff9aa8" opacity=".7"/>
+    <path d="M302 352q18 20 36 0" stroke="#2a1838" stroke-width="5" stroke-linecap="round" fill="none"/>
+   </g>
+   <g><rect x="262" y="176" width="158" height="54" rx="18" fill="#fff"/><path d="M300 228l-6 20 22-20z" fill="#fff"/><text x="341" y="210" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="21" fill="#2a1838">Ikuti aku, ya!</text></g>
+  </svg>
+ </div>
+</div>
+
+<style>
+.stage{background:radial-gradient(ellipse at 20% 0%,#4b2b66 0%,#2a1838 55%,#1f1229 100%);color:#f7effb;padding-top:16px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:clamp(24px,3vw,32px)}
+.brand small{display:block;color:var(--sun);font-weight:800;font-size:13.5px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tools .btn{min-height:44px;padding:6px 14px;font-size:15px}
+.tools .btn[aria-pressed=false]{opacity:.6;text-decoration:line-through}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
+.view{position:relative;height:min(70vh,700px);min-height:440px;border-radius:26px;background:radial-gradient(circle at 50% 38%,#55366f 0%,#2b1938 62%,#1d1027 100%);overflow:hidden;touch-action:none;box-shadow:inset 0 0 0 1px #ffffff1f}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;width:0;height:0;transition:opacity .2s}
+.lb::before{content:"";position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #0005}
+.pill{position:absolute;top:-16px;pointer-events:auto;border:2px solid #fff;color:#fff;font:800 13px/1 Nunito,sans-serif;padding:7px 11px;border-radius:99px;white-space:nowrap;box-shadow:0 4px 12px #0006;transition:transform .15s}
+.r .pill{left:14px}.l .pill{right:14px}
+.lb.part .pill{background:#fff!important;color:#2a1838;border-color:var(--c);font-size:12.5px}
+.lb.part::before{background:var(--c)}
+.lb.on .pill{transform:scale(1.1);box-shadow:0 0 0 4px var(--sun),0 4px 14px #0008}
+.lb.hide,.nolab .lb:not(.part){opacity:0;pointer-events:none}.lb.hide .pill,.nolab .lb:not(.part) .pill{pointer-events:none}
+#bubble{position:absolute;left:0;top:0;pointer-events:none;background:#fff;color:#2a1838;font:800 14px/1.35 Nunito,sans-serif;padding:9px 13px;border-radius:16px;max-width:230px;box-shadow:0 6px 18px #0007;opacity:0;transition:opacity .25s}
+#bubble::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff}
+#tip{position:absolute;left:0;top:0;pointer-events:none;background:#2a1838ee;color:#fff;font-weight:800;font-size:13.5px;padding:5px 10px;border-radius:10px;opacity:0;transition:opacity .15s;white-space:nowrap}
+.hint{position:absolute;left:14px;top:14px;right:200px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none;transition:opacity .6s}
+.hint span{background:#00000055;backdrop-filter:blur(6px);padding:5px 10px;border-radius:99px;font-size:13px;font-weight:700}
+.hint.gone{opacity:0}
+#loading{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font-weight:700;color:#e9dcf1}
+#clock{position:absolute;right:12px;top:12px;display:flex;gap:10px;align-items:center;background:#fffffff2;color:#2a1838;border-radius:18px;padding:8px 14px 8px 8px;box-shadow:0 6px 18px #0006;max-width:calc(100% - 24px)}
+#clock[hidden]{display:none}
+#clock svg{width:46px;height:46px;flex:none}
+#clock small{display:block;font-size:12px;font-weight:700;color:#6a5a75;line-height:1.2}
+#clock b{display:block;font-family:"Baloo 2",sans-serif;font-size:21px;line-height:1.1}
+#clock span{display:block;font-size:12.5px;font-weight:800;color:var(--c,#e5484d)}
+.vt{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}
+.vt button{width:46px;height:46px;border-radius:50%;border:0;background:#ffffffeb;color:#2a1838;display:grid;place-items:center;box-shadow:0 4px 12px #0005}
+.vt button:active{transform:scale(.93)}
+#mini{display:none}
+.under{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.st{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 5px;border-radius:16px;border:2px solid #ffffff2e;background:#ffffff10;color:#f4eaf9;font-weight:800;font-size:14px;text-align:left;line-height:1.15}
+.st b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;font-size:13px;flex:none}
+.st small{display:block;font-weight:700;font-size:11.5px;color:#cdb9da}
+.st.done{background:#ffffff22}.st.done b::after{content:"✓"}.st.done b span{display:none}
+.st.now{border-color:var(--sun);background:#ffcf3f26}
+.st.help{border-style:dashed}
+.ctrl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px}
+.ctrl .btn{min-height:58px;font-size:17px}
+#play{font-size:20px}
+details.set{background:#ffffff0d;border-radius:16px;padding:0 14px}
+details.set summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800;color:#e6d8ee}
+.setin{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding-bottom:12px}
+.seg{display:flex;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1.5px #ffffff30}
+.seg button{min-height:44px;padding:6px 12px;border:0;background:transparent;color:#e6d8ee;font-weight:800;font-size:14px}
+.seg button[aria-pressed=true]{background:#ffffff30;color:#fff}
+.tg{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:700;font-size:14.5px;color:#e6d8ee;cursor:pointer}
+.tg input{width:20px;height:20px;accent-color:var(--sun)}
+@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}
+ #mini{display:block;position:absolute;left:10px;right:68px;bottom:10px;background:#fff;color:#2a1838;border-radius:18px;padding:10px 46px 10px 12px;box-shadow:0 8px 24px #0008;font-size:14.5px;line-height:1.4}
+ #mini[hidden]{display:none}
+ #mini .row{margin-top:6px;gap:6px}#mini .btn,#mini .ghost{min-height:40px;padding:5px 12px;font-size:14px}
+ #mini .mx{position:absolute;right:6px;top:6px;width:36px;height:36px;border-radius:50%;border:0;background:#f1e8f6;color:#2a1838;font-weight:800}}
+.vt.out{position:static;transform:none;flex-direction:row;justify-content:center;flex-wrap:wrap}
+.vt.out button{background:#ffffff1f;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff30}
+@media(max-width:600px){#mini{right:10px}}
+@media(max-width:600px){.view{height:60vh;min-height:400px}.pill{font-size:12px;padding:6px 9px}.st{font-size:13px}.hint span+span{display:none}.hint{right:70px}
+ .ctrl .btn{font-size:15px;padding:8px 10px}#play{font-size:17px}.ctrl .lbl{display:none}
+ #clock{padding:6px 10px 6px 6px;gap:6px}#clock svg{width:36px;height:36px}#clock b{font-size:17px}.brand h1{font-size:22px}}
+</style>
+<section class="band stage" id="belajar">
+ <div class="wrap">
+  <div class="bar">
+   <div class="brand"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="#fffaf0"/><circle cx="16" cy="20" r="3.2" fill="#2a1838"/><circle cx="28" cy="20" r="3.2" fill="#2a1838"/><path d="M16 28q6 6 12 0" stroke="#2a1838" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>
+    <div><small>IPAS Kelas 5 · Sistem Pencernaan Manusia</small><h1>Petualangan Si Nasi</h1></div></div>
+   <div class="tools">
+    <button class="btn" id="bHome" type="button"><svg class="ico" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Beranda</button>
+    <button class="btn" id="bMusic" type="button" aria-pressed="true"><svg class="ico" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Musik</button>
+    <button class="btn" id="bSfx" type="button" aria-pressed="true"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>Suara</button>
+    <button class="btn go" id="bQuiz" type="button">Evaluasi</button>
+   </div>
+  </div>
+  <div class="lab">
+   <div>
+    <div class="view" id="view">
+     <canvas id="cv" aria-label="Model 3D sistem pencernaan manusia. Geser untuk memutar, sentuh organ untuk melihat fungsinya."></canvas>
+     <div id="labels"></div>
+     <div id="bubble"></div>
+     <div id="tip"></div>
+     <div class="hint" id="hint"><span>Sentuh organ atau bagiannya untuk melihat penjelasan</span><span>Geser untuk memutar</span></div>
+     <div id="clock" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#fff" stroke="#2a1838" stroke-width="3"/><g stroke="#c9b6d6" stroke-width="2"><path d="M20 5v3M20 32v3M5 20h3M32 20h3"/></g><line id="hh" x1="20" y1="20" x2="20" y2="12" stroke="#2a1838" stroke-width="3.5" stroke-linecap="round"/><line id="mh" x1="20" y1="20" x2="20" y2="7" stroke="#e5484d" stroke-width="2.5" stroke-linecap="round"/><circle cx="20" cy="20" r="2.2" fill="#2a1838"/></svg>
+      <div><small>Waktu Si Nasi di dalam tubuh</small><b id="ct">0 detik</b><span id="co"></span></div></div>
+     <div class="vt" aria-label="Kontrol tampilan">
+      <button type="button" id="zIn" aria-label="Perbesar"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" id="zOut" aria-label="Perkecil"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <button type="button" id="rL" aria-label="Putar ke kiri"><svg class="ico" viewBox="0 0 24 24" style="transform:scaleX(-1)"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
+      <button type="button" id="rR" aria-label="Putar ke kanan"><svg class="ico" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
+      <button type="button" id="vH" aria-label="Lihat seluruh tubuh"><svg class="ico" viewBox="0 0 24 24"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/><circle cx="12" cy="12" r="3"/></svg></button>
+     </div>
+     <div id="loading">Menyiapkan model 3D…</div>
+     <div id="mini" hidden></div>
+    </div>
+    <div class="under">
+     <div class="ctrl">
+      <button class="btn" id="prev" type="button" aria-label="Organ sebelumnya">◀ <span class="lbl">Sebelumnya</span></button>
+      <button class="btn go" id="play" type="button">▶ Mulai perjalanan</button>
+      <button class="btn" id="next" type="button" aria-label="Organ berikutnya"><span class="lbl">Berikutnya</span> ▶</button>
+     </div>
+     <div id="vtSlot"></div>
+     <ol class="steps" id="steps"></ol>
+     <details class="set"><summary>Pengaturan</summary><div class="setin">
+      <div class="seg" role="group" aria-label="Kecepatan"><button type="button" data-sp="0.6" aria-pressed="false">Lambat</button><button type="button" data-sp="1" aria-pressed="true">Normal</button><button type="button" data-sp="1.7" aria-pressed="false">Cepat</button></div>
+      <label class="tg"><input type="checkbox" id="optLearn" checked> Berhenti di tiap organ</label>
+      <label class="tg"><input type="checkbox" id="optFollow" checked> Kamera ikuti makanan</label>
+      <label class="tg"><input type="checkbox" id="optLabel" checked> Tampilkan nama organ</label>
+      <button class="btn" id="reset" type="button">↺ Ulangi dari awal</button>
+     </div></details>
+    </div>
+   </div>
+   <style>
+   #panel{background:var(--bg);color:var(--ink);border-radius:26px;padding:22px 22px 24px;max-height:min(70vh,700px);overflow:auto;box-shadow:0 10px 30px #0005}
+   @media(max-width:900px){#panel{max-height:none}}
+   .tag{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:13px;color:var(--mute)}
+   .tag i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+   #panel h3{font-size:34px;margin:6px 0 10px;color:var(--c)}
+   .fn{font-size:19px;font-weight:800;line-height:1.4;margin:0 0 14px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--c) 14%,transparent)}
+   #panel h4{margin:16px 0 6px;font-size:15px;font-weight:800}
+   #panel ul{margin:0;padding-left:20px}#panel li{margin:5px 0}
+   .touch{border:2.5px dashed var(--c);border-radius:18px;padding:12px 14px 14px;margin-bottom:16px;background:color-mix(in srgb,var(--c) 7%,transparent)}
+   .touch small{font-weight:800;color:var(--mute);font-size:13px}
+   .touch h4{margin:0 0 4px!important;font-family:"Baloo 2",sans-serif;font-size:22px!important;color:var(--c)}
+   .touch p{margin:0 0 6px}
+   .parts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+   .parts small{flex-basis:100%;font-weight:800;color:var(--mute);font-size:13px}
+   .pt{min-height:40px;padding:5px 12px;border-radius:12px;border:2px solid var(--c);background:var(--bg);color:var(--ink);font-weight:800;font-size:14px}
+   .pt.on{background:var(--c);color:#fff}
+   .time{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:6px 12px;border-radius:99px;background:var(--card);border:1.5px solid var(--line);font-weight:800;font-size:14px}
+   .fact{margin-top:16px;padding:14px 16px;border-radius:16px;background:#fff4c9;color:#4a3300}
+   :root[data-theme=dark] .fact{background:#3d3110;color:#ffe9a6}
+   @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .fact{background:#3d3110;color:#ffe9a6}}
+   .fact b{display:block;font-family:"Baloo 2",sans-serif;font-size:17px}
+   .wait{margin:0 0 16px;padding:14px;border-radius:16px;background:var(--plum);color:#fff;font-weight:700}
+   .wait .btn{margin-top:10px;width:100%}
+   .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+   .ghost{min-height:44px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:14.5px}
+   .howto{margin:0;padding-left:22px}.howto li{margin:8px 0}
+   </style>
+   <aside id="panel" aria-live="polite"></aside>
+  </div>
+ </div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:22px}
+.box h3{font-size:24px;margin-bottom:6px}
+.box p{margin:0 0 10px;color:var(--mute)}
+.box ul{margin:0;padding-left:20px}.box li{margin:6px 0}
+.lead{max-width:70ch;color:var(--mute);margin:10px 0 0}
+.k{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:800;font-size:13px;color:#fff;margin-bottom:8px}
+.tl{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.tl li{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px 12px;border-top:6px solid var(--c)}
+.tl b{display:block;font-family:"Baloo 2",sans-serif;font-size:18px;line-height:1.1}
+.tl span{display:block;font-weight:800;color:var(--c);font-size:15px;margin-top:4px;white-space:nowrap}
+.tl small{display:block;color:var(--mute);font-size:13.5px;line-height:1.35;margin-top:4px}
+.total{margin-top:14px;font-weight:800}
+@media(max-width:1000px){.tl{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}.tl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band">
+ <div class="wrap">
+  <h2>Berapa lama makanan dicerna di setiap organ?</h2>
+  <p class="lead">Di layar, perjalanan Si Nasi dipercepat. Di tubuh kita yang sebenarnya, waktunya jauh lebih lama. Angka di bawah adalah perkiraan dan bisa berbeda pada setiap orang.</p>
+  <ol class="tl" id="tl"></ol>
+  <p class="total">Total perjalanan makanan dari mulut sampai keluar: kira-kira 1–3 hari.</p>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>Dua cara tubuh mencerna makanan</h2>
+  <p class="lead">Makanan harus dibuat sangat kecil dulu supaya sari-sarinya bisa masuk ke darah. Tubuh melakukannya dengan dua cara yang bekerja bersama-sama.</p>
+  <div class="two">
+   <div class="box"><span class="k" style="background:#2f80ed">Pencernaan mekanik</span><h3>Dihancurkan dengan gerakan</h3><p>Makanan dipotong, digiling, dan diaduk menjadi potongan kecil. Bentuknya berubah, tetapi zatnya belum berubah.</p>
+    <ul><li><b>Gigi</b> memotong, merobek, dan mengunyah makanan.</li><li><b>Kerongkongan</b> mendorong makanan dengan gerak peristaltik.</li><li><b>Lambung</b> meremas dan mengaduk makanan menjadi bubur.</li></ul></div>
+   <div class="box"><span class="k" style="background:#3aa655">Pencernaan kimiawi</span><h3>Diubah oleh enzim dan cairan</h3><p>Zat makanan diubah menjadi zat yang lebih sederhana dengan bantuan enzim, asam, dan empedu.</p>
+    <ul><li><b>Ptialin</b> di air liur mengubah tepung menjadi gula.</li><li><b>Asam lambung dan pepsin</b> memecah protein dan membunuh kuman.</li><li><b>Empedu</b> dari hati dan <b>enzim pankreas</b> menuntaskan pencernaan di usus halus.</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.alt{background:var(--card)}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
+.ill{background:var(--bg);border-radius:20px;padding:20px;border:1.5px solid var(--line);border-top:6px solid var(--c)}
+.ill h3{font-size:22px}
+.ill p{margin:6px 0;font-size:15.5px}
+.ill .cg{font-weight:800;color:var(--c)}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:26px 0 0;padding:0;list-style:none}
+.tips li{background:var(--plum);color:#fff;border-radius:18px;padding:16px 18px;font-weight:700}
+.tips li b{display:block;color:var(--sun);font-family:"Baloo 2",sans-serif;font-size:19px}
+.evb{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;background:var(--plum);color:#fff;border-radius:26px;padding:clamp(22px,4vw,36px)}
+.evb h2{color:#fff}.evb p{margin:6px 0 0;color:#dccde6}
+.evb .go{font-size:19px;min-height:56px;padding:10px 26px}
+@media(max-width:1000px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.four{grid-template-columns:minmax(0,1fr)}}
+footer{padding:28px max(5vw,16px) 40px;color:var(--mute);font-size:14.5px;border-top:1.5px solid var(--line)}
+</style>
+<section class="band alt">
+ <div class="wrap">
+  <h2>Gangguan pencernaan dan cara mencegahnya</h2>
+  <p class="lead">Jika kita tidak menjaga makanan dan kebiasaan, sistem pencernaan bisa terganggu. Kenali tandanya, lalu cegah sejak sekarang.</p>
+  <div class="four" id="ills"></div>
+  <ul class="tips">
+   <li><b>Cuci tangan</b>Pakai sabun sebelum makan dan sesudah dari toilet.</li>
+   <li><b>Makan teratur</b>Sarapan, makan siang, dan makan malam tepat waktu.</li>
+   <li><b>Kunyah sampai halus</b>Makan pelan-pelan supaya lambung tidak bekerja terlalu berat.</li>
+   <li><b>Sayur dan buah</b>Seratnya membuat buang air besar lancar.</li>
+   <li><b>Minum air putih</b>Kira-kira 6–8 gelas sehari.</li>
+  </ul>
+ </div>
+</section>
+<section class="band">
+ <div class="wrap evb"><div><h2>Sudah paham? Ayo evaluasi!</h2><p>5 soal, muncul satu per satu. Jawabanmu langsung diperiksa.</p></div><button class="btn go" id="bQuiz2" type="button">Mulai evaluasi ▶</button></div>
+</section>
+<footer><div class="wrap">Media pembelajaran IPAS kelas 5, bab Sistem Pencernaan Manusia. Tips untuk guru: tampilkan di proyektor, lalu gunakan tombol <b>Sebelumnya</b> dan <b>Berikutnya</b> untuk membahas organ satu per satu. Model 3D dibuat sederhana agar mudah dipahami, sehingga bentuk dan ukurannya tidak persis seperti organ asli. Waktu tempuh makanan adalah perkiraan.</div></footer>
+
+<style>
+#qz{position:fixed;inset:0;z-index:70;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#4b2b66 0%,#2a1838 60%,#1b0f24 100%);color:#fff;padding:clamp(16px,4vw,40px)}
+#qz[hidden]{display:none}
+.qw{max-width:760px;margin:0 auto}
+.qh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.qh h2{font-size:clamp(26px,4vw,36px);color:#fff}
+.x{width:48px;height:48px;border-radius:50%;border:0;background:#ffffff1f;color:#fff;font-size:22px;font-weight:800}
+.qc{background:var(--bg);color:var(--ink);border-radius:28px;padding:clamp(20px,4vw,34px);box-shadow:0 16px 40px #0006;animation:slide .35s ease both}
+@keyframes slide{from{opacity:0;transform:translateX(30px)}}
+.prog{display:flex;gap:8px;margin-bottom:16px}
+.prog i{flex:1;height:10px;border-radius:99px;background:var(--line)}
+.prog i.d{background:#3aa655}.prog i.w{background:#e5484d}.prog i.c{background:var(--sun)}
+.qn{font-weight:800;color:var(--mute);font-size:15px}
+.qq{font-family:"Baloo 2",sans-serif;font-size:clamp(23px,3.4vw,30px);line-height:1.2;margin:6px 0 20px;text-wrap:balance}
+.qo{display:grid;gap:10px}
+.qo button{display:flex;align-items:center;gap:12px;text-align:left;min-height:58px;padding:10px 16px;border-radius:18px;border:2.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:17px}
+.qo button:hover:not(:disabled){border-color:var(--sun)}
+.qo button i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--plum);color:#fff;font-style:normal;flex:none}
+.qo button.ok{border-color:#2e9e57;background:#2e9e5724}.qo button.ok i{background:#2e9e57}
+.qo button.no{border-color:#e5484d;background:#e5484d1f}.qo button.no i{background:#e5484d}
+.qo button:disabled{cursor:default}
+.fb{margin-top:16px;padding:14px 16px;border-radius:18px;font-weight:700}
+.fb b{display:block;font-family:"Baloo 2",sans-serif;font-size:22px}
+.fb.ok{background:#2e9e5722}.fb.ok b{color:#2e9e57}.fb.no{background:#e5484d1a}.fb.no b{color:#e5484d}
+.qa{margin-top:16px;display:flex;justify-content:flex-end}
+.qa .go{min-height:54px;font-size:18px;padding:10px 24px}
+.nm{display:block;margin:14px 0 18px;font-weight:800}
+.nm input{display:block;width:100%;margin-top:6px;min-height:52px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 17px Nunito,sans-serif}
+.stars{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.stars svg{width:clamp(40px,10vw,56px);height:auto}
+.big{text-align:center;font-family:"Baloo 2",sans-serif;font-size:clamp(48px,9vw,72px);line-height:1;color:var(--coral)}
+.rv{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px}
+.rv li{padding:10px 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);font-size:15px}
+.rv li b{color:#2e9e57}.rv li.no b{color:#e5484d}
+</style>
+<div id="qz" hidden role="dialog" aria-modal="true" aria-labelledby="qzT">
+ <div class="qw">
+  <div class="qh"><h2 id="qzT">Evaluasi Pemahaman</h2><button class="x" id="qzX" type="button" aria-label="Tutup evaluasi">✕</button></div>
+  <div id="qbody"></div>
+ </div>
+</div>
+
+<script>
+/* ===== Musik & efek suara (dibuat langsung oleh browser) ===== */
+window.SND=(()=>{
+ let ac=null,mg,sg,nb,timer=null,step=0,nextT=0,musicOn=true,sfxOn=true;
+ const f=m=>440*Math.pow(2,(m-69)/12);
+ function init(){
+  if(ac){if(ac.state==="suspended")ac.resume();return}
+  try{
+   ac=new(window.AudioContext||window.webkitAudioContext)();
+   const ms=ac.createGain();ms.gain.value=.9;ms.connect(ac.destination);
+   mg=ac.createGain();mg.gain.value=.17;mg.connect(ms);sg=ac.createGain();sg.gain.value=.55;sg.connect(ms);
+   nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  }catch(e){ac=null}
+ }
+ function tone(fr,t,dur,type,vol,dest,att=.006){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=fr;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.05)}
+ function sweep(f0,f1,t,dur,vol,type="sine"){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur+.05);o.connect(g);g.connect(sg);o.start(t);o.stop(t+dur+.1)}
+ function noise(t,dur,vol,type,fr,dest){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;b.type=type;b.frequency.value=fr;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(b);b.connect(g);g.connect(dest);s.start(t,Math.random()*.5);s.stop(t+dur+.02)}
+ const MEL=[76,0,79,81,79,0,76,74,72,0,76,0,74,72,69,0,69,72,74,0,76,0,74,72,74,0,76,79,81,0,79,0];
+ const CH=[[48,[60,64,67]],[45,[57,60,64]],[41,[53,57,60]],[43,[55,59,62]]];
+ const SP=60/104/2;
+ function sched(){
+  while(nextT<ac.currentTime+.15){
+   const t=nextT,s=step%32,[bass,ch]=CH[Math.floor(s/8)],b=s%8;
+   if(b===0)ch.forEach(m=>tone(f(m),t,SP*7.6,"sine",.045,mg,.08));
+   if(b===0||b===4)tone(f(bass),t,SP*3,"triangle",.2,mg,.01);
+   if(MEL[s]){tone(f(MEL[s]),t,.5,"sine",.15,mg);tone(f(MEL[s])*2,t,.14,"sine",.035,mg)}
+   if(b%2===1)noise(t,.04,.04,"highpass",6500,mg);
+   step++;nextT+=SP;
+  }
+ }
+ function music(on){musicOn=on;if(!ac)return;if(on&&!timer){nextT=ac.currentTime+.1;timer=setInterval(sched,25)}if(!on&&timer){clearInterval(timer);timer=null}}
+ function duck(on){if(ac)mg.gain.setTargetAtTime(on?.035:.17,ac.currentTime,.2)}
+ function sfx(n){
+  if(!ac||!sfxOn)return;const t=ac.currentTime+.01;
+  if(n==="chew")noise(t,.08,.4,"lowpass",650,sg);
+  if(n==="gulp"){sweep(420,110,t,.3,.35);noise(t,.3,.12,"bandpass",500,sg)}
+  if(n==="gurgle")for(let i=0;i<3;i++)sweep(70+Math.random()*80,50+Math.random()*30,t+i*.11,.12,.3);
+  if(n==="ping")tone(1300+Math.random()*700,t,.25,"sine",.1,sg);
+  if(n==="drop")sweep(600,1500,t,.09,.18);
+  if(n==="plop"){sweep(330,70,t,.22,.45);noise(t,.1,.15,"lowpass",400,sg)}
+  if(n==="arrive"){tone(f(88),t,.45,"sine",.14,sg);tone(f(91),t+.12,.6,"sine",.14,sg)}
+  if(n==="click")tone(f(84),t,.06,"sine",.07,sg);
+  if(n==="ok")[72,76,79,84].forEach((m,i)=>tone(f(m),t+i*.08,.35,"triangle",.18,sg));
+  if(n==="no"){tone(f(55),t,.22,"square",.05,sg);tone(f(50),t+.18,.35,"square",.05,sg)}
+  if(n==="win"){[72,76,79,84,88].forEach((m,i)=>tone(f(m),t+i*.1,.5,"triangle",.17,sg));[72,76,79].forEach(m=>tone(f(m),t+.55,1.2,"sine",.1,sg))}
+ }
+ return{init,music,duck,sfx,setSfx:v=>{sfxOn=v},get musicOn(){return musicOn}};
+})();
+
+{
+/* ===== Data organ dan bagian-bagiannya ===== */
+const INFO={
+ mulut:{n:"Mulut",c:"#e5484d",type:"Saluran pencernaan",parts:["gigi","lidah","ludah"],tm:"±1 menit",min:1,f:"Mengunyah makanan dan mencampurnya dengan air liur.",how:["Gigi memotong, merobek, dan menggiling makanan menjadi kecil-kecil. Ini disebut pencernaan mekanik.","Air liur membasahi makanan. Enzim ptialin (amilase) di dalamnya mengubah zat tepung menjadi gula. Ini disebut pencernaan kimiawi.","Lidah mengaduk makanan, mengecap rasa, lalu mendorong makanan ke kerongkongan saat kita menelan."],time:"Beberapa detik sampai 1 menit",fact:"Coba kunyah nasi lama-lama. Lama-kelamaan nasi terasa manis! Itu tandanya ptialin sedang mengubah tepung menjadi gula."},
+ kerongkongan:{n:"Kerongkongan",c:"#f2802e",type:"Saluran pencernaan",parts:["epiglotis"],tm:"±10 detik",min:.17,f:"Menyalurkan makanan dari mulut ke lambung.",how:["Kerongkongan berupa saluran panjang, kira-kira 25 cm.","Otot dindingnya meremas dan mengendur bergantian, seperti saat kita memencet tube pasta gigi. Gerakan ini disebut gerak peristaltik.","Saat kita menelan, epiglotis menutup saluran napas supaya makanan tidak salah masuk."],time:"Sekitar 5–10 detik",fact:"Berkat gerak peristaltik, makanan tetap terdorong ke lambung walaupun kita sedang berbaring. Tapi jangan makan sambil tiduran, ya, bisa tersedak!"},
+ lambung:{n:"Lambung",c:"#e09b00",type:"Saluran pencernaan",parts:["kardiak","badanlambung","pilorus"],tm:"2–4 jam",min:180,f:"Mengaduk dan menghancurkan makanan sampai menjadi bubur.",how:["Lambung adalah kantong berotot yang bentuknya mirip huruf J.","Dindingnya meremas dan mengaduk makanan sampai menjadi bubur halus yang disebut kim.","Asam lambung (HCl) membunuh kuman. Enzim pepsin memecah protein, dan enzim renin menggumpalkan protein susu."],time:"Sekitar 2–4 jam",fact:"Asam lambung sangat kuat, tetapi lambung tidak ikut tercerna karena dindingnya dilapisi lendir pelindung."},
+ usushalus:{n:"Usus Halus",c:"#3aa655",type:"Saluran pencernaan",parts:["duodenum","jejunum","ileum"],tm:"3–5 jam",min:240,f:"Menuntaskan pencernaan dan menyerap sari-sari makanan ke dalam darah.",how:["Usus halus punya 3 bagian: usus dua belas jari (duodenum), usus kosong (jejunum), dan usus penyerapan (ileum).","Di usus dua belas jari, makanan dicampur cairan empedu dari hati dan enzim dari pankreas.","Dinding usus halus penuh tonjolan kecil bernama jonjot usus (vili). Jonjot inilah yang menyerap sari makanan masuk ke pembuluh darah."],time:"Sekitar 3–5 jam",fact:"Panjang usus halus sekitar 6 meter, kira-kira 4 kali tinggi badan orang dewasa! Usus halus muat di perut karena tergulung-gulung."},
+ ususbesar:{n:"Usus Besar",c:"#2f80ed",type:"Saluran pencernaan",parts:["kolonnaik","kolonmelintang","kolonturun","ususbuntu"],tm:"1–2 hari",min:1440,f:"Menyerap air dari sisa makanan dan membentuk feses.",how:["Usus besar panjangnya sekitar 1,5 meter, lebih pendek tetapi lebih lebar daripada usus halus.","Air dan mineral dari sisa makanan diserap kembali ke tubuh, sehingga sisa makanan menjadi lebih padat.","Bakteri baik, misalnya Escherichia coli, membusukkan sisa makanan dan membantu membuat vitamin K."],time:"Bisa sekitar 1–2 hari",fact:"Di pangkal usus besar ada usus buntu, saluran kecil yang ujungnya buntu. Jika meradang, namanya radang usus buntu."},
+ rektum:{n:"Rektum",c:"#8b5cf6",type:"Saluran pencernaan",parts:[],tm:"sampai BAB",min:360,f:"Menyimpan feses untuk sementara sebelum dikeluarkan.",how:["Rektum adalah bagian paling akhir dari usus besar.","Saat rektum mulai penuh, saraf mengirim pesan ke otak. Kita pun merasa ingin buang air besar."],time:"Beberapa jam, sampai kita buang air besar",fact:"Terlalu lama menahan buang air besar membuat feses makin keras dan sulit keluar. Jadi, jangan ditahan-tahan, ya!"},
+ anus:{n:"Anus",c:"#b04ad0",type:"Saluran pencernaan",parts:[],tm:"beberapa detik",min:.2,f:"Mengeluarkan feses (sisa makanan) dari tubuh.",how:["Anus adalah lubang di ujung saluran pencernaan.","Anus dikelilingi otot berbentuk cincin (sfingter) yang bisa membuka dan menutup, sehingga kita dapat mengatur kapan buang air besar."],time:"Beberapa detik saat buang air besar",fact:"Makan sayur dan buah yang berserat serta minum cukup air putih membuat feses lunak dan buang air besar lancar."},
+ hati:{n:"Hati",c:"#a3352b",type:"Organ pembantu",parts:["empedu"],f:"Menghasilkan cairan empedu yang membantu mencerna lemak.",how:["Hati adalah organ dalam terbesar di tubuh kita. Letaknya di perut bagian kanan atas.","Hati membuat cairan empedu berwarna kuning kehijauan. Empedu memecah lemak menjadi butiran-butiran kecil agar mudah dicerna.","Empedu disimpan di kantong empedu, lalu dialirkan ke usus dua belas jari."],time:"Makanan tidak melewati organ ini",fact:"Hati juga menawarkan racun di dalam tubuh dan menyimpan cadangan gula untuk tenaga."},
+ pankreas:{n:"Pankreas",c:"#c99400",type:"Organ pembantu",parts:[],f:"Menghasilkan enzim pencernaan dan hormon insulin.",how:["Pankreas adalah kelenjar yang bentuknya memanjang seperti daun. Letaknya di bawah lambung.","Pankreas membuat enzim amilase (memecah tepung), lipase (memecah lemak), dan tripsin (memecah protein). Enzim ini dialirkan ke usus dua belas jari.","Pankreas juga membuat hormon insulin yang mengatur kadar gula dalam darah."],time:"Makanan tidak melewati organ ini",fact:"Hati dan pankreas tidak dilewati makanan. Mereka seperti “dapur” yang mengirimkan cairan pembantu ke usus halus."},
+ gigi:{n:"Gigi",org:"mulut",f:"Memotong, merobek, dan menggiling makanan.",how:["Gigi seri (di depan) untuk memotong makanan.","Gigi taring (runcing) untuk merobek makanan.","Gigi geraham (di belakang) untuk menggiling dan mengunyah makanan sampai halus."]},
+ lidah:{n:"Lidah",org:"mulut",f:"Mengecap rasa, mengaduk makanan, dan membantu menelan.",how:["Lidah bisa merasakan manis, asin, asam, dan pahit.","Lidah membolak-balik makanan agar tercampur rata dengan air liur.","Saat menelan, lidah mendorong makanan ke arah kerongkongan."]},
+ ludah:{n:"Kelenjar Ludah",org:"mulut",f:"Menghasilkan air liur yang membasahi makanan.",how:["Kita punya 3 pasang kelenjar ludah: di bawah telinga (parotis), di rahang bawah (submandibularis), dan di bawah lidah (sublingualis).","Air liur membuat makanan lembek dan licin sehingga mudah ditelan.","Air liur mengandung enzim ptialin yang mengubah zat tepung menjadi gula."]},
+ epiglotis:{n:"Epiglotis (Katup Tenggorok)",org:"kerongkongan",f:"Menutup saluran napas saat kita menelan.",how:["Di tenggorokan ada dua jalan: kerongkongan untuk makanan dan batang tenggorok untuk udara.","Saat menelan, epiglotis menutup jalan udara supaya makanan masuk ke kerongkongan.","Karena itu, jangan berbicara atau tertawa saat menelan, supaya tidak tersedak."]},
+ kardiak:{n:"Kardiak (Pintu Masuk Lambung)",org:"lambung",f:"Tempat makanan masuk dari kerongkongan ke lambung.",how:["Kardiak adalah bagian atas lambung yang tersambung dengan kerongkongan.","Di sini ada otot katup yang menutup agar makanan dan asam lambung tidak naik kembali ke kerongkongan."]},
+ badanlambung:{n:"Badan Lambung",org:"lambung",f:"Tempat makanan diaduk dan dicampur getah lambung.",how:["Bagian ini paling besar. Dindingnya berotot tebal dan bisa mengembang saat kita makan.","Dinding lambung menghasilkan getah lambung: asam lambung (HCl), enzim pepsin, dan enzim renin.","Makanan diaduk di sini sampai menjadi bubur halus (kim)."]},
+ pilorus:{n:"Pilorus (Pintu Keluar Lambung)",org:"lambung",f:"Mengatur bubur makanan keluar ke usus halus sedikit demi sedikit.",how:["Pilorus adalah bagian bawah lambung yang tersambung dengan usus dua belas jari.","Katup ototnya membuka sedikit demi sedikit, jadi usus halus tidak kebanjiran makanan."]},
+ duodenum:{n:"Usus Dua Belas Jari (Duodenum)",org:"usushalus",f:"Tempat makanan bercampur dengan empedu dan enzim pankreas.",how:["Ini bagian pertama usus halus, panjangnya sekitar 25 cm.","Disebut usus dua belas jari karena panjangnya kira-kira selebar dua belas jari yang dijajarkan.","Empedu dari kantong empedu dan enzim dari pankreas masuk ke sini untuk mencerna lemak, protein, dan tepung."]},
+ jejunum:{n:"Usus Kosong (Jejunum)",org:"usushalus",f:"Menuntaskan pencernaan kimiawi dan mulai menyerap sari makanan.",how:["Bagian tengah usus halus, panjangnya sekitar 2,5 meter.","Di sini enzim menyelesaikan pemecahan makanan menjadi zat yang sangat kecil.","Sari makanan mulai diserap melalui dinding usus."]},
+ ileum:{n:"Usus Penyerapan (Ileum)",org:"usushalus",f:"Menyerap sari-sari makanan ke dalam darah.",how:["Bagian terakhir dan terpanjang dari usus halus, sekitar 3,5 meter.","Dindingnya penuh jonjot usus (vili) yang menyerap sari makanan masuk ke pembuluh darah.","Sisa makanan yang tidak terserap lalu masuk ke usus besar."]},
+ kolonnaik:{n:"Usus Besar Naik",org:"ususbesar",f:"Membawa sisa makanan naik sambil menyerap air.",how:["Nama lainnya kolon asendens. Letaknya di perut sebelah kanan.","Sisa makanan dari usus halus bergerak naik ke atas, dan air mulai diserap kembali."]},
+ kolonmelintang:{n:"Usus Besar Melintang",org:"ususbesar",f:"Membawa sisa makanan dari perut kanan ke perut kiri.",how:["Nama lainnya kolon transversum. Letaknya melintang di bawah lambung.","Air terus diserap, dan bakteri baik membusukkan sisa makanan."]},
+ kolonturun:{n:"Usus Besar Turun",org:"ususbesar",f:"Membawa feses turun menuju rektum.",how:["Nama lainnya kolon desendens. Letaknya di perut sebelah kiri.","Sisa makanan sudah menjadi feses yang lebih padat, lalu bergerak turun menuju rektum."]},
+ ususbuntu:{n:"Usus Buntu (Apendiks)",org:"ususbesar",f:"Saluran kecil berujung buntu di pangkal usus besar.",how:["Panjangnya kira-kira 8–10 cm, menempel di pangkal usus besar di perut kanan bawah.","Jika tersumbat, usus buntu bisa meradang. Namanya radang usus buntu (apendisitis), dan harus segera ditangani dokter."]},
+ empedu:{n:"Kantong Empedu",org:"hati",f:"Menyimpan cairan empedu dari hati.",how:["Kantong kecil berwarna hijau yang menempel di bawah hati.","Saat kita makan makanan berlemak, kantong empedu memeras empedu keluar ke usus dua belas jari melalui saluran empedu."]}
+};
+for(const k in INFO)if(INFO[k].org)INFO[k].c=INFO[INFO[k].org].c;
+const PATH=["mulut","kerongkongan","lambung","usushalus","ususbesar","rektum","anus"];
+const orgOf=id=>INFO[id].org||id;
+const $=s=>document.querySelector(s);
+const panel=$("#panel"),mini=$("#mini"),steps=$("#steps");
+let sel=null,waiting=null,speaking=false;
+const S=n=>window.SND&&SND.sfx(n);
+
+steps.innerHTML=PATH.map((id,i)=>`<li><button class="st" type="button" data-id="${id}" style="--c:${INFO[id].c}"><b><span>${i+1}</span></b><span>${INFO[id].n}<small>${INFO[id].tm}</small></span></button></li>`).join("")+
+ ["hati","pankreas"].map(id=>`<li><button class="st help" type="button" data-id="${id}" style="--c:${INFO[id].c}"><b><span>+</span></b><span>${INFO[id].n}<small>organ pembantu</small></span></button></li>`).join("");
+steps.addEventListener("click",e=>{const b=e.target.closest(".st");if(!b)return;S("click");select(b.dataset.id);window.DIG3&&DIG3.focus(b.dataset.id)});
+
+$("#tl").innerHTML=PATH.map(id=>`<li style="--c:${INFO[id].c}"><b>${INFO[id].n}</b><span>${INFO[id].tm}</span><small>${INFO[id].f}</small></li>`).join("");
+
+function welcome(){
+ panel.style.setProperty("--c","#ff6b5a");
+ panel.innerHTML=`<span class="tag"><i></i>Cara menggunakan</span><h3>Halo, penjelajah tubuh!</h3>
+ <p class="fn">Ikuti Si Nasi berjalan dari mulut sampai keluar dari tubuh.</p>
+ <ol class="howto"><li>Tekan tombol kuning <b>▶ Mulai perjalanan</b>.</li><li>Si Nasi berhenti di setiap organ. Baca penjelasannya, lalu tekan <b>Lanjut</b>.</li><li>Pakai <b>◀ Sebelumnya</b> dan <b>Berikutnya ▶</b> untuk pindah organ.</li><li><b>Sentuh</b> organ atau bagiannya (gigi, lidah, pilorus, usus buntu, dan lainnya) untuk membaca penjelasannya.</li><li>Pakai tombol bulat di kanan gambar untuk memperbesar, memperkecil, dan memutar.</li></ol>
+ <div class="fact"><b>Ingat urutannya!</b>Mulut → kerongkongan → lambung → usus halus → usus besar → rektum → anus.</div>`;
+}
+function body(org,part){
+ const o=INFO[org],p=part&&INFO[part];
+ return `${waiting===org?`<div class="wait">Si Nasi sudah sampai di <b>${o.n.toLowerCase()}</b>. Baca penjelasannya dulu, ya!<button class="btn go" type="button" data-act="next">Lanjut ▶</button></div>`:""}
+ ${p?`<div class="touch"><small>Kamu menyentuh bagian:</small><h4>${p.n}</h4><p><b>${p.f}</b></p><ul>${p.how.map(h=>`<li>${h}</li>`).join("")}</ul></div>`:""}
+ <span class="tag"><i></i>${o.type}</span><h3>${o.n}</h3><p class="fn">${o.f}</p>
+ ${o.parts.length?`<div class="parts"><small>Bagian-bagian ${o.n.toLowerCase()} (sentuh untuk melihat):</small>${o.parts.map(id=>`<button class="pt${id===part?" on":""}" type="button" data-part="${id}">${INFO[id].n}</button>`).join("")}</div>`:""}
+ <h4>Apa yang terjadi di sini?</h4><ul>${o.how.map(h=>`<li>${h}</li>`).join("")}</ul>
+ <span class="time"><svg class="ico" viewBox="0 0 24 24" style="width:18px;height:18px"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Lama makanan di sini: ${o.time}</span>
+ <div class="fact"><b>Tahukah kamu?</b>${o.fact}</div>
+ <div class="row"><button class="ghost" type="button" data-act="say">${speaking?"■ Berhenti membaca":"Bacakan untukku"}</button><button class="ghost" type="button" data-act="look">Lihat organ ini</button></div>`;
+}
+function render(){
+ if(!sel){welcome();mini.hidden=true;return}
+ const org=orgOf(sel),part=INFO[sel].org?sel:null,o=INFO[org],p=part&&INFO[part];
+ panel.style.setProperty("--c",o.c);panel.innerHTML=body(org,part);
+ mini.hidden=false;
+ mini.innerHTML=`<b style="color:${o.c};font-family:'Baloo 2',sans-serif;font-size:19px;line-height:1.1;display:block">${p?p.n:o.n}</b>${p?`<small style="font-weight:800;color:#6a5a75">bagian dari ${o.n}</small>`:""}<div>${p?p.f:o.f}</div><div class="row">${waiting===org?`<button class="btn go" type="button" data-act="next">Lanjut ▶</button>`:""}<button class="ghost" type="button" data-act="more">Selengkapnya ↓</button></div><button class="mx" type="button" data-act="close" aria-label="Tutup">✕</button>`;
+}
+function select(id){
+ if(sel!==id)stopSpeak();
+ sel=id;render();
+ const org=orgOf(id);
+ document.querySelectorAll(".lb").forEach(l=>l.classList.toggle("on",l.dataset.id===id||(!INFO[id].org&&l.dataset.id===org)));
+ window.DIG3&&DIG3.setSel(id);
+}
+function act(e){
+ const pb=e.target.closest("[data-part]");if(pb){S("click");select(pb.dataset.part);window.DIG3&&DIG3.focus(orgOf(pb.dataset.part));return}
+ const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+ if(a==="next")window.DIG3&&DIG3.toggle();
+ if(a==="say")speak();
+ if(a==="look"&&sel)window.DIG3&&DIG3.focus(orgOf(sel));
+ if(a==="more")panel.scrollIntoView({behavior:"smooth",block:"start"});
+ if(a==="close")mini.hidden=true;
+ if(a==="again"){window.DIG3&&DIG3.reset();window.DIG3&&DIG3.toggle()}
+ if(a==="quiz")openQuiz();
+}
+panel.addEventListener("click",act);mini.addEventListener("click",act);
+
+function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}if(speaking)SND.duck(false);speaking=false}
+function speak(){
+ if(!sel)return;
+ if(speaking){stopSpeak();render();return}
+ try{
+  const org=orgOf(sel),o=INFO[org],p=INFO[sel].org&&INFO[sel];
+  const txt=p?`${p.n}. ${p.f} ${p.how.join(" ")}`:`${o.n}. ${o.f} ${o.how.join(" ")} Tahukah kamu? ${o.fact}`;
+  const u=new SpeechSynthesisUtterance(txt);
+  u.lang="id-ID";u.rate=.95;const v=speechSynthesis.getVoices().find(v=>/^id/i.test(v.lang));if(v)u.voice=v;
+  u.onend=()=>{speaking=false;SND.duck(false);render()};speechSynthesis.cancel();speechSynthesis.speak(u);speaking=true;SND.duck(true);render();
+ }catch(e){speaking=false}
+}
+
+/* jam perjalanan */
+const fmt=m=>{if(m<1)return Math.max(0,Math.round(m*60))+" detik";if(m<60)return Math.floor(m)+" menit";const h=Math.floor(m/60);if(h<24)return h+" jam "+Math.floor(m%60)+" menit";return Math.floor(h/24)+" hari "+(h%24)+" jam"};
+const clk=$("#clock"),ct=$("#ct"),co=$("#co"),hh=$("#hh"),mh=$("#mh");let lastOrg="";
+
+const playBtn=$("#play");
+const LBL={idle:"▶ Mulai perjalanan",play:"❚❚ Jeda",pause:"▶ Lanjutkan",wait:"▶ Lanjut",done:"↺ Mulai lagi"};
+window.DIG={INFO,PATH,orgOf,
+ select,
+ get sel(){return sel},
+ arrive(id,wait){
+  waiting=wait?id:null;
+  const i=PATH.indexOf(id);
+  steps.querySelectorAll(".st").forEach(b=>{const j=PATH.indexOf(b.dataset.id);b.classList.toggle("done",j>=0&&j<i);b.classList.toggle("now",j===i)});
+  S("arrive");select(id);
+ },
+ clock(id,m){
+  clk.hidden=false;ct.textContent=fmt(m);
+  if(id!==lastOrg){lastOrg=id;co.textContent=`Sekarang di ${INFO[id].n.toLowerCase()} · ${INFO[id].tm}`;clk.style.setProperty("--c",INFO[id].c)}
+  mh.setAttribute("transform",`rotate(${(m*6)%360} 20 20)`);hh.setAttribute("transform",`rotate(${(m/2)%360} 20 20)`);
+ },
+ state(s){playBtn.textContent=LBL[s];if(s!=="wait"&&waiting){waiting=null;render()}
+  if(s==="idle"){clk.hidden=true;lastOrg="";steps.querySelectorAll(".st").forEach(b=>b.classList.remove("done","now"));sel=null;render();document.querySelectorAll(".lb").forEach(l=>l.classList.remove("on"))}},
+ finish(){
+  waiting=null;steps.querySelectorAll(".st").forEach(b=>{b.classList.remove("now");if(PATH.includes(b.dataset.id))b.classList.add("done")});
+  sel=null;mini.hidden=true;document.querySelectorAll(".lb").forEach(l=>l.classList.remove("on"));window.DIG3&&DIG3.setSel(null);
+  panel.style.setProperty("--c","#3aa655");
+  panel.innerHTML=`<span class="tag"><i></i>Perjalanan selesai</span><h3>Hore, Si Nasi sudah sampai!</h3><p class="fn">Perjalanannya kira-kira ${fmt(PATH.reduce((a,id)=>a+INFO[id].min,0))} di tubuh sungguhan. Sari makanannya sudah diserap untuk tenaga dan pertumbuhan, dan sisanya keluar sebagai feses.</p>
+  <h4>Coba ulangi dengan kata-katamu sendiri:</h4><ul><li><b>Mulut</b>: dikunyah dan dicampur air liur.</li><li><b>Kerongkongan</b>: didorong turun dengan gerak peristaltik.</li><li><b>Lambung</b>: diaduk menjadi bubur dengan asam lambung.</li><li><b>Usus halus</b>: sari makanan diserap ke darah.</li><li><b>Usus besar</b>: air diserap, terbentuk feses.</li><li><b>Rektum dan anus</b>: feses disimpan lalu dikeluarkan.</li></ul>
+  <div class="row"><button class="btn go" type="button" data-act="quiz">Kerjakan evaluasi ▶</button><button class="ghost" type="button" data-act="again">↺ Ulangi perjalanan</button></div>`;
+ },
+ fail(m){$("#loading").textContent=m}
+};
+render();
+
+/* tombol */
+const opt=(id,k)=>$(id).addEventListener("change",e=>window.DIG3&&DIG3.opt(k,e.target.checked));
+opt("#optLearn","learn");opt("#optFollow","follow");
+$("#optLabel").addEventListener("change",e=>$("#labels").classList.toggle("nolab",!e.target.checked));
+playBtn.onclick=()=>{SND.init();window.DIG3&&DIG3.toggle()};
+$("#prev").onclick=()=>window.DIG3&&DIG3.prev();
+$("#next").onclick=()=>{SND.init();window.DIG3&&DIG3.next()};
+$("#reset").onclick=()=>window.DIG3&&DIG3.reset();
+$("#zIn").onclick=()=>window.DIG3&&DIG3.zoom(.75);
+$("#zOut").onclick=()=>window.DIG3&&DIG3.zoom(1.33);
+$("#rL").onclick=()=>window.DIG3&&DIG3.spin(-Math.PI/4);
+$("#rR").onclick=()=>window.DIG3&&DIG3.spin(Math.PI/4);
+$("#vH").onclick=()=>window.DIG3&&DIG3.home();
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));window.DIG3&&DIG3.opt("speed",+b.dataset.sp)});
+const vt=$(".vt"),mq=matchMedia("(max-width:600px)");
+const placeVt=()=>{if(mq.matches){$("#vtSlot").append(vt);vt.classList.add("out")}else{$("#view").insertBefore(vt,$("#loading")||$("#mini"));vt.classList.remove("out")}};
+placeVt();mq.addEventListener("change",placeVt);
+const bM=$("#bMusic"),bS=$("#bSfx");
+bM.onclick=()=>{SND.init();const on=bM.getAttribute("aria-pressed")!=="true";bM.setAttribute("aria-pressed",on);SND.music(on)};
+bS.onclick=()=>{SND.init();const on=bS.getAttribute("aria-pressed")!=="true";bS.setAttribute("aria-pressed",on);SND.setSfx(on)};
+const intro=$("#intro");
+function closeIntro(){SND.init();SND.music(bM.getAttribute("aria-pressed")==="true");intro.hidden=true;document.body.classList.remove("lock");window.DIG3&&DIG3.wake()}
+$("#begin").onclick=()=>{closeIntro();S("click")};
+$("#beginQuiz").onclick=()=>{closeIntro();openQuiz()};
+$("#bHome").onclick=()=>{window.DIG3&&DIG3.pause();intro.hidden=false;document.body.classList.add("lock");intro.scrollTop=0};
+setTimeout(()=>{if(!window.DIG3)DIG.fail("Model 3D belum bisa dimuat. Periksa koneksi internet, lalu muat ulang halaman. Penjelasan organ tetap bisa dibaca lewat tombol bernomor di bawah.")},15000);
+
+/* gangguan */
+const ILL=[
+ ["Maag (radang lambung)","#e09b00","Perut bagian atas terasa perih, mual, atau kembung.","Makan tidak teratur, terlalu sering makan makanan pedas atau asam.","Makan tepat waktu dan tidak berlebihan makan pedas."],
+ ["Diare","#2f80ed","Buang air besar berkali-kali dan fesesnya encer.","Kuman dari makanan atau minuman yang kotor.","Cuci tangan pakai sabun, makan makanan bersih dan matang. Saat diare, minum oralit."],
+ ["Sembelit (konstipasi)","#8b5cf6","Sulit buang air besar dan fesesnya keras.","Kurang makan serat, kurang minum, suka menahan buang air besar.","Makan sayur dan buah, minum air putih yang cukup."],
+ ["Radang usus buntu","#e5484d","Perut kanan bawah terasa sangat nyeri, kadang disertai demam.","Usus buntu tersumbat dan meradang.","Jaga pola makan berserat. Jika perut kanan bawah sangat nyeri, segera ke dokter."]
+];
+$("#ills").innerHTML=ILL.map(([n,c,t,s,p])=>`<div class="ill" style="--c:${c}"><h3>${n}</h3><p><span class="cg">Tanda:</span> ${t}</p><p><span class="cg">Penyebab:</span> ${s}</p><p><span class="cg">Cegah:</span> ${p}</p></div>`).join("");
+
+/* ===== Evaluasi 5 soal, satu per satu ===== */
+const Q=[
+ {q:"Si Nasi baru masuk ke mulut. Apa yang terjadi padanya?",o:["Diaduk dengan asam lambung","Dikunyah gigi dan dibasahi air liur","Diserap ke dalam darah","Diubah menjadi feses"],a:1,e:"Di mulut, gigi mengunyah makanan dan air liur membasahinya. Enzim ptialin mulai mengubah tepung menjadi gula."},
+ {q:"Di kerongkongan, makanan didorong turun dengan gerakan meremas. Gerakan ini disebut …",o:["Gerak peristaltik","Gerak refleks","Gerak memutar","Gerak melompat"],a:0,e:"Gerak peristaltik adalah gerakan otot meremas dan mengendur bergantian, seperti memencet tube pasta gigi."},
+ {q:"Apa fungsi asam lambung (HCl)?",o:["Menyerap air dari sisa makanan","Membentuk feses","Membunuh kuman yang masuk bersama makanan","Menghasilkan air liur"],a:2,e:"Asam lambung membunuh kuman dan membantu enzim pepsin memecah protein."},
+ {q:"Bagian usus halus yang menyerap sari-sari makanan ke dalam darah adalah …",o:["Jonjot usus (vili)","Usus buntu","Gigi geraham","Epiglotis"],a:0,e:"Jonjot usus (vili) di dinding usus halus menyerap sari makanan masuk ke pembuluh darah."},
+ {q:"Apa fungsi utama usus besar?",o:["Mengunyah makanan","Menyerap air dan membentuk feses","Menghasilkan cairan empedu","Mengaduk makanan dengan asam"],a:1,e:"Usus besar menyerap air dari sisa makanan sehingga terbentuk feses yang lebih padat."}
+];
+const qz=$("#qz"),qb=$("#qbody");let qi=0,ans=[],nama="";
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const prog=()=>`<div class="prog">${Q.map((_,i)=>`<i class="${i<ans.length?(ans[i]===Q[i].a?"d":"w"):i===qi?"c":""}"></i>`).join("")}</div>`;
+function qStart(){qi=0;ans=[];qb.innerHTML=`<div class="qc"><p class="qn">Evaluasi · 5 soal</p><p class="qq">Seberapa paham kamu tentang perjalanan Si Nasi?</p><p>Soal akan muncul <b>satu per satu</b>. Pilih satu jawaban yang paling tepat. Setelah menjawab, tekan <b>Soal berikutnya</b>.</p><label class="nm">Tulis namamu (boleh dikosongkan)<input id="qName" maxlength="40" autocomplete="off" value="${esc(nama)}"></label><div class="qa"><button class="btn go" type="button" data-q="go">Mulai ▶</button></div></div>`}
+function qShow(){
+ const it=Q[qi];
+ qb.innerHTML=`<div class="qc">${prog()}<p class="qn">Soal ${qi+1} dari ${Q.length}</p><p class="qq">${it.q}</p><div class="qo">${it.o.map((t,j)=>`<button type="button" data-o="${j}"><i>${"ABCD"[j]}</i>${t}</button>`).join("")}</div><div id="qf"></div></div>`;
+ qb.querySelector(".qo button").focus({preventScroll:true});
+}
+function qAnswer(j){
+ const it=Q[qi],ok=j===it.a;ans.push(j);
+ qb.querySelectorAll(".qo button").forEach((b,k)=>{b.disabled=true;if(k===it.a)b.classList.add("ok");else if(k===j)b.classList.add("no")});
+ S(ok?"ok":"no");
+ qb.querySelector(".prog").outerHTML=prog();
+ const last=qi===Q.length-1;
+ $("#qf").innerHTML=`<div class="fb ${ok?"ok":"no"}"><b>${ok?"Benar, hebat!":"Belum tepat."}</b>${ok?"":`Jawaban yang benar: <b style="display:inline;font:inherit;color:inherit">${it.o[it.a]}</b>. `}${it.e}</div><div class="qa"><button class="btn go" type="button" data-q="next">${last?"Lihat hasil ▶":"Soal berikutnya ▶"}</button></div>`;
+ $("#qf .go").focus({preventScroll:true});
+}
+function qResult(){
+ const sc=ans.filter((a,i)=>a===Q[i].a).length;
+ const star=on=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="${on?"#ffcf3f":"#e6dcec"}" stroke="${on?"#c99a12":"#cbbcd6"}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+ const msg=sc===5?"Luar biasa! Kamu ahli sistem pencernaan!":sc===4?"Hebat! Hampir sempurna.":sc===3?"Bagus! Pelajari lagi soal yang belum tepat, ya.":"Tetap semangat! Ikuti lagi perjalanan Si Nasi, lalu coba sekali lagi.";
+ qb.innerHTML=`<div class="qc">${prog()}<p class="qn" style="text-align:center">${nama?`Hasil evaluasi ${esc(nama)}`:"Hasil evaluasimu"}</p><div class="big">${sc} / ${Q.length}</div><div class="stars">${Q.map((_,i)=>star(i<sc)).join("")}</div><p class="qq" style="text-align:center;margin-bottom:8px">${msg}</p>
+ <ul class="rv">${Q.map((it,i)=>{const ok=ans[i]===it.a;return `<li class="${ok?"":"no"}"><b>${ok?"✓ Benar":"✗ Belum tepat"}</b> · Soal ${i+1}: ${it.q}<br>Jawaban benar: <b style="color:inherit">${it.o[it.a]}</b></li>`}).join("")}</ul>
+ <div class="row" style="justify-content:center"><button class="btn go" type="button" data-q="again">↺ Ulangi evaluasi</button><button class="ghost" type="button" data-q="close">Kembali belajar</button></div></div>`;
+ S(sc>=3?"win":"arrive");
+}
+qb.addEventListener("click",e=>{
+ const o=e.target.closest("[data-o]");if(o&&!o.disabled){qAnswer(+o.dataset.o);return}
+ const b=e.target.closest("[data-q]");if(!b)return;const a=b.dataset.q;
+ if(a==="go"){nama=$("#qName").value.trim();qi=0;ans=[];qShow();S("click")}
+ if(a==="next"){if(qi<Q.length-1){qi++;qShow();S("click")}else qResult()}
+ if(a==="again"){qStart()}
+ if(a==="close")closeQuiz();
+});
+function openQuiz(){SND.init();window.DIG3&&DIG3.pause();qStart();qz.hidden=false;document.body.classList.add("lock");qz.scrollTop=0}
+function closeQuiz(){qz.hidden=true;document.body.classList.remove("lock")}
+$("#qzX").onclick=closeQuiz;$("#bQuiz").onclick=openQuiz;$("#bQuiz2").onclick=openQuiz;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!qz.hidden)closeQuiz()});
+}
+</script>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
+{
+const DIG=window.DIG,INFO=DIG.INFO,view=document.getElementById("view"),cv=document.getElementById("cv");
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){DIG.fail("Perangkat ini belum mendukung grafik 3D (WebGL). Penjelasan organ tetap bisa dibaca lewat tombol bernomor di bawah.");throw e}
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+const scene=new THREE.Scene();
+const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;
+const camera=new THREE.PerspectiveCamera(38,1,.1,100);
+const controls=new OrbitControls(camera,cv);controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=2.5;controls.maxDistance=34;controls.enablePan=false;controls.autoRotateSpeed=1.2;
+scene.add(new THREE.HemisphereLight(0xfff0f6,0x3a2040,.9));
+const key=new THREE.DirectionalLight(0xffffff,1.6);key.position.set(4,6,8);scene.add(key);
+const rim=new THREE.DirectionalLight(0xc6a0ff,1.1);rim.position.set(-6,3,-6);scene.add(rim);
+
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const crv=p=>new THREE.CatmullRomCurve3(p.map(a=>V(...a)),false,"centripetal");
+const U={food:{value:V(0,99,0)},bulge:{value:0},time:{value:0}};
+const tissue=(color,o={})=>new THREE.MeshPhysicalMaterial({color,roughness:.42,clearcoat:.7,clearcoatRoughness:.25,sheen:.5,sheenColor:new THREE.Color(0xffd6d6),side:THREE.DoubleSide,...o});
+function peri(m,churn){
+ m.userData.churn=churn||{value:0};
+ m.onBeforeCompile=sh=>{
+  Object.assign(sh.uniforms,{uFood:U.food,uBul:U.bulge,uTime:U.time,uChurn:m.userData.churn});
+  sh.vertexShader="attribute vec3 aCenter;\nattribute float aT;\nuniform vec3 uFood;\nuniform float uBul;\nuniform float uTime;\nuniform float uChurn;\n"+sh.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
+  vec3 rr=transformed-aCenter;float fd=distance(aCenter,uFood);
+  float add=uBul*0.12*exp(-fd*fd*20.0)+uChurn*0.05*sin(uTime*5.0+aT*16.0);
+  transformed=aCenter+rr*(1.0+add/max(length(rr),0.05));`);
+ };
+ return m;
+}
+function tube(curve,segs,rad,rf,t0=0,t1=1){
+ const fr=curve.computeFrenetFrames(segs,false),pos=[],nor=[],cen=[],tt=[],idx=[];
+ const i0=Math.round(t0*segs),i1=Math.round(t1*segs);
+ for(let i=i0;i<=i1;i++){
+  const t=i/segs,P=curve.getPointAt(t),N=fr.normals[i],B=fr.binormals[i],r=rf(t);
+  for(let j=0;j<=rad;j++){
+   const v=j/rad*Math.PI*2,s=Math.sin(v),c=-Math.cos(v);
+   const nx=c*N.x+s*B.x,ny=c*N.y+s*B.y,nz=c*N.z+s*B.z;
+   nor.push(nx,ny,nz);pos.push(P.x+r*nx,P.y+r*ny,P.z+r*nz);cen.push(P.x,P.y,P.z);tt.push(t);
+  }
+ }
+ for(let i=0;i<i1-i0;i++)for(let j=0;j<rad;j++){const a=i*(rad+1)+j,b=a+rad+1;idx.push(a,b,a+1,b,b+1,a+1)}
+ const g=new THREE.BufferGeometry();
+ g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(nor,3));
+ g.setAttribute("aCenter",new THREE.Float32BufferAttribute(cen,3));g.setAttribute("aT",new THREE.Float32BufferAttribute(tt,1));g.setIndex(idx);
+ return g;
+}
+const cap=(t,a=.03)=>Math.sqrt(Math.max(0,Math.min(1,t/a,(1-t)/a)));
+
+const ORGS={},pick=[];
+function reg(id,mesh,parent=scene){mesh.userData.id=id;(ORGS[id]||(ORGS[id]=new Set())).add(mesh.material);pick.push(mesh);parent.add(mesh);return mesh}
+
+/* tubuh kaca */
+const glass=new THREE.ShaderMaterial({uniforms:{c:{value:new THREE.Color(0xbfe0ff)}},transparent:true,depthWrite:false,side:THREE.DoubleSide,
+ vertexShader:"varying vec3 n;varying vec3 vw;void main(){n=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.0);vw=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}",
+ fragmentShader:"uniform vec3 c;varying vec3 n;varying vec3 vw;void main(){float f=pow(1.0-abs(dot(normalize(n),vw)),2.4);gl_FragColor=vec4(c,f*0.7+0.035);}"});
+const prof=[[0,-5.15],[1.25,-5.05],[1.9,-4.6],[2.15,-3.6],[2.2,-2.4],[2.05,-1.2],[2.05,.2],[2.25,1.6],[2.4,2.8],[2.2,3.4],[1.0,3.8],[.55,4.05],[.48,4.5],[.5,4.8]].map(([r,y])=>new THREE.Vector2(r,y));
+const torso=new THREE.Mesh(new THREE.LatheGeometry(prof,72),glass);torso.scale.z=.62;scene.add(torso);
+const head=new THREE.Mesh(new THREE.SphereGeometry(1.08,48,32),glass);head.position.set(0,5.35,0);head.scale.z=.95;scene.add(head);
+const eyeW=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.3}),eyeB=new THREE.MeshStandardMaterial({color:0x2a1838,roughness:.2});
+for(const s of[-1,1]){const w=new THREE.Mesh(new THREE.SphereGeometry(.14,20,14),eyeW);w.position.set(s*.38,5.6,.9);scene.add(w);const p=new THREE.Mesh(new THREE.SphereGeometry(.08,16,12),eyeB);p.position.set(s*.38,5.6,1.02);scene.add(p)}
+
+/* mulut dan bagiannya */
+const jaw=new THREE.Group();scene.add(jaw);
+const lips=new THREE.Mesh(new THREE.TorusGeometry(.32,.075,14,40),tissue(0xd9506a));lips.position.set(0,5.0,.96);lips.scale.set(1,.62,1);reg("mulut",lips);
+const cav=new THREE.Mesh(new THREE.CircleGeometry(.3,32),new THREE.MeshStandardMaterial({color:0x5a1424,roughness:.8,side:THREE.DoubleSide}));cav.position.set(0,5.0,.9);cav.scale.y=.6;reg("mulut",cav);
+const tongue=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),tissue(0xf07f8f));tongue.scale.set(.2,.06,.14);tongue.position.set(0,4.9,.93);reg("lidah",tongue,jaw);
+const toothM=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.25,clearcoat:1});
+for(let i=0;i<6;i++){const a=(i-2.5)*.085;for(const up of[1,-1]){const t=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,.05),toothM);t.position.set(a,5.0+up*.1,.95-Math.abs(a)*.25);reg("gigi",t,up<0?jaw:scene)}}
+const glandM=tissue(0xf3cf7a,{sheenColor:new THREE.Color(0xfff2c0)});
+for(const s of[-1,1]){
+ const g1=new THREE.Mesh(new THREE.SphereGeometry(.12,20,14),glandM);g1.scale.set(.9,1.4,.8);g1.position.set(s*.68,5.05,.35);reg("ludah",g1);
+ const g2=new THREE.Mesh(new THREE.SphereGeometry(.1,20,14),glandM);g2.scale.set(1.2,.8,.9);g2.position.set(s*.32,4.72,.6);reg("ludah",g2);
+ const g3=new THREE.Mesh(new THREE.SphereGeometry(.06,16,12),glandM);g3.scale.set(1.3,.6,1);g3.position.set(s*.13,4.82,.8);reg("ludah",g3);
+}
+const epi=new THREE.Mesh(new THREE.SphereGeometry(.1,20,14),tissue(0xf3a0a8));epi.scale.set(1,.35,1.4);epi.rotation.x=-.6;epi.position.set(0,4.72,.34);reg("epiglotis",epi);
+
+/* saluran */
+const mouthC=crv([[0,5.0,2.6],[0,5.0,1.5],[0,4.98,.9],[0,4.92,.5],[0,4.85,.15]]);
+const esoC=crv([[0,4.85,.15],[0,4.45,0],[.02,3.6,-.15],[.06,2.6,-.15],[.14,1.75,-.06],[.26,1.25,0],[.38,1.05,.05]]);
+reg("kerongkongan",new THREE.Mesh(tube(esoC,140,14,()=>.13),peri(tissue(0xef8a7f))));
+const stoC=crv([[.38,1.05,.05],[.8,.95,.12],[1.12,.45,.18],[1.0,-.08,.22],[.55,-.22,.25],[.1,-.08,.22],[-.2,-.22,.15]]);
+const stoR=t=>{const s=Math.sin(Math.PI*Math.min(1,t/.85));return .14+.44*Math.pow(Math.max(s,0),.75)*(1-.35*t)};
+const churn={value:0};
+[["kardiak",0,.16],["badanlambung",.16,.8],["pilorus",.8,1]].forEach(([id,a,b])=>reg(id,new THREE.Mesh(tube(stoC,160,28,stoR,a,b),peri(tissue(0xf47c6a),churn))));
+const siP=[[-.2,-.22,.15],[-.5,-.4,.05],[-.62,-.85,-.02],[-.4,-1.18,-.1],[.15,-1.22,-.12],[.75,-1.38,0]];
+for(let r=0;r<5;r++){const y0=-1.68-r*.3;for(let k=0;k<=8;k++){const u=k/8,x=r%2?-1.05+2.1*u:1.05-2.1*u;siP.push([x,y0+.08*Math.sin(u*Math.PI*4+r),.28+.16*Math.sin(u*Math.PI*3+r*1.7)])}}
+siP.push([-1.3,-3.0,.2],[-1.52,-3.1,.15]);
+const siC=crv(siP);
+[["duodenum",0,.14,0xf6a090],["jejunum",.14,.55,0xf79a8b],["ileum",.55,1,0xf3918a]].forEach(([id,a,b,c])=>reg(id,new THREE.Mesh(tube(siC,1000,12,()=>.12,a,b),peri(tissue(c)))));
+const liC=crv([[-1.62,-3.3,.12],[-1.68,-2.7,.1],[-1.72,-1.95,.1],[-1.66,-1.42,.14],[-1.3,-1.2,.38],[-.6,-1.28,.6],[0,-1.32,.66],[.6,-1.28,.6],[1.3,-1.18,.38],[1.7,-1.42,.14],[1.74,-2.0,.1],[1.7,-2.7,.1],[1.45,-3.2,.16],[.95,-3.42,.3],[.45,-3.3,.32],[.12,-3.48,.18],[.03,-3.75,.05]]);
+const liR=t=>(.24+.04*Math.abs(Math.sin(t*Math.PI*46)))*Math.sqrt(Math.min(1,t/.02));
+const coM=()=>peri(tissue(0xef8a43,{sheenColor:new THREE.Color(0xffd2a8)}));
+[["kolonnaik",0,.21],["kolonmelintang",.21,.54],["kolonturun",.54,1]].forEach(([id,a,b])=>reg(id,new THREE.Mesh(tube(liC,520,18,liR,a,b),coM())));
+reg("ususbuntu",new THREE.Mesh(tube(crv([[-1.62,-3.42,.12],[-1.68,-3.7,.15],[-1.52,-3.95,.2],[-1.36,-3.96,.22]]),40,10,t=>.06*(1-.5*t)*Math.sqrt(Math.min(1,(1-t)/.08))),tissue(0xe98048)));
+const reC=crv([[.03,-3.75,.05],[0,-4.1,0],[0,-4.45,0]]);
+reg("rektum",new THREE.Mesh(tube(reC,40,18,t=>.25+.07*Math.sin(Math.PI*t)),peri(tissue(0xe5763c))));
+const anM=tissue(0xc95a48);
+reg("anus",new THREE.Mesh(tube(crv([[0,-4.43,0],[0,-4.58,0],[0,-4.74,0]]),16,18,t=>.22-.09*t),anM));
+const ring=new THREE.Mesh(new THREE.TorusGeometry(.13,.05,12,32),anM);ring.rotation.x=Math.PI/2;ring.position.set(0,-4.75,0);reg("anus",ring);
+const anC=crv([[0,-4.45,0],[0,-4.75,0],[0,-5.3,.05],[0,-5.9,.1]]);
+
+/* organ pembantu */
+const lg=new THREE.SphereGeometry(1,56,36),lp=lg.attributes.position;
+for(let i=0;i<lp.count;i++){let x=lp.getX(i)*1.15,y=lp.getY(i)*.62,z=lp.getZ(i)*.72;if(x>0)y*=1-.5*(x/1.15);if(y<0)y*=.55;lp.setXYZ(i,x,y,z)}
+lg.computeVertexNormals();
+const liver=new THREE.Mesh(lg,tissue(0x8f2d24,{roughness:.35,sheenColor:new THREE.Color(0xff9c8c)}));liver.position.set(-.85,.78,.12);liver.rotation.z=-.12;reg("hati",liver);
+const gbM=tissue(0x7db43a,{sheenColor:new THREE.Color(0xe6ffb0)});
+const gb=new THREE.Mesh(new THREE.SphereGeometry(.2,24,16),gbM);gb.scale.set(.75,1.3,.75);gb.rotation.z=.5;gb.position.set(-.52,.22,.62);reg("empedu",gb);
+reg("empedu",new THREE.Mesh(tube(crv([[-.48,.02,.6],[-.52,-.3,.35],[-.58,-.62,.08]]),30,8,()=>.035),gbM));
+reg("pankreas",new THREE.Mesh(tube(crv([[-.5,-.88,-.02],[.05,-.86,-.05],[.65,-.8,-.1],[1.25,-.68,-.16]]),120,16,t=>(.19-.09*t)*(1+.1*Math.sin(t*60))*cap(t,.05)),tissue(0xf2c14e,{roughness:.6,sheenColor:new THREE.Color(0xfff0b0)})));
+
+/* Si Nasi */
+const food=new THREE.Group();food.visible=false;scene.add(food);
+const fg=new THREE.IcosahedronGeometry(.22,4),fp=fg.attributes.position;
+for(let i=0;i<fp.count;i++){const x=fp.getX(i),y=fp.getY(i),z=fp.getZ(i),k=1+.06*Math.sin(x*40)*Math.sin(y*37)*Math.sin(z*43);fp.setXYZ(i,x*k,y*k,z*k)}
+fg.computeVertexNormals();
+const onTop=o=>Object.assign(o,{transparent:true,depthTest:false});
+const fM=onTop(new THREE.MeshStandardMaterial({color:0xfffaf0,roughness:.6,emissive:0x221a10}));
+const fb=new THREE.Mesh(fg,fM);fb.renderOrder=20;food.add(fb);
+const ew=onTop(new THREE.MeshBasicMaterial({color:0xffffff})),ek=onTop(new THREE.MeshBasicMaterial({color:0x1a0f22}));
+for(const s of[-1,1]){const a=new THREE.Mesh(new THREE.SphereGeometry(.065,14,10),ew);a.position.set(s*.08,.05,.19);a.renderOrder=21;food.add(a);const b=new THREE.Mesh(new THREE.SphereGeometry(.036,12,8),ek);b.position.set(s*.08,.05,.245);b.renderOrder=22;food.add(b)}
+const sm=new THREE.Mesh(new THREE.TorusGeometry(.05,.013,8,16,Math.PI),ek);sm.position.set(0,-.045,.21);sm.rotation.z=Math.PI;sm.renderOrder=22;food.add(sm);
+
+/* partikel */
+const parts=[];const pg=new THREE.SphereGeometry(.045,8,6);
+for(let i=0;i<80;i++){const m=new THREE.Mesh(pg,onTop(new THREE.MeshBasicMaterial({color:0xffffff})));m.visible=false;m.renderOrder=19;m.userData={v:V(0,0,0),life:0};scene.add(m);parts.push(m)}
+let pi=0;
+function emit(p,col,n,sp,up=0){for(let i=0;i<n;i++){const m=parts[pi++%parts.length];m.position.copy(p);m.material.color.set(col);m.material.opacity=1;m.visible=true;m.userData.life=1;m.userData.v.set(Math.random()-.5,Math.random()-.5+up,Math.random()-.5).normalize().multiplyScalar(sp*(.6+Math.random()*.6))}}
+
+/* label */
+const labWrap=document.getElementById("labels");
+function mkLabel(id,p,s,isPart){
+ const el=document.createElement("div");el.className="lb "+s+(isPart?" part hide":"");el.dataset.id=id;el.style.setProperty("--c",INFO[id].c);
+ const b=document.createElement("button");b.type="button";b.className="pill";b.textContent=isPart?INFO[id].n.replace(/ \(.*\)/,""):INFO[id].n;b.style.background=INFO[id].c;
+ b.addEventListener("click",()=>{window.SND&&SND.sfx("click");DIG.select(id);focus(DIG.orgOf(id))});el.append(b);labWrap.append(el);return{id,p:V(...p),el,isPart};
+}
+const LAB=[["mulut",[.34,5.0,.96],"r"],["kerongkongan",[.1,3.0,-.1],"r"],["hati",[-1.85,.85,.3],"l"],["lambung",[1.4,.5,.2],"r"],["pankreas",[1.3,-.68,-.1],"r"],["usushalus",[-.95,-2.28,.42],"l"],["ususbesar",[1.98,-2.3,.12],"r"],["rektum",[-.27,-4.1,0],"l"],["anus",[.18,-4.75,0],"r"]].map(a=>mkLabel(...a,false))
+ .concat([["gigi",[-.24,5.1,.97],"l"],["lidah",[-.12,4.88,.99],"l"],["ludah",[.32,4.72,.66],"r"],["epiglotis",[-.08,4.7,.34],"l"],["kardiak",[.36,1.12,.1],"l"],["badanlambung",[1.3,.25,.3],"r"],["pilorus",[-.24,-.22,.3],"l"],["duodenum",[-.7,-.85,.02],"l"],["jejunum",[1.05,-1.98,.35],"r"],["ileum",[-1.02,-2.6,.35],"l"],["kolonnaik",[-1.95,-2.2,.1],"l"],["kolonmelintang",[.2,-1.3,.95],"r"],["kolonturun",[1.98,-2.3,.12],"r"],["ususbuntu",[-1.38,-3.98,.25],"l"],["empedu",[-.4,.1,.75],"r"]].map(a=>mkLabel(...a,true)));
+const bubble=document.getElementById("bubble"),tip=document.getElementById("tip");
+
+/* kamera */
+const HOME=V(0,.3,0),DIR=V(.3,.12,1).normalize();
+const FOC={mulut:[[0,5.0,.9],4.2],kerongkongan:[[.05,3.6,0],7],lambung:[[.55,.4,.15],5],usushalus:[[0,-2.0,.3],6.5],ususbesar:[[0,-2.3,.3],8],rektum:[[0,-4.0,0],5],anus:[[0,-4.6,0],4.5],hati:[[-.75,.5,.3],5],pankreas:[[.4,-.8,0],5]};
+let goal=null,touched=false,spinRem=0,followD=7.5;
+function fitDist(){const t=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));return Math.max(6.4/t,3.3/(t*camera.aspect))}
+function home(now){goal={t:HOME.clone(),d:fitDist()};followD=7.5;if(now){controls.target.copy(HOME);camera.position.copy(HOME).addScaledVector(DIR,fitDist())}}
+function focus(id){const f=FOC[id];if(f&&!active())goal={t:V(...f[0]),d:f[1]}}
+function stopAuto(){controls.autoRotate=false;if(!touched){touched=true;document.getElementById("hint").classList.add("gone")}}
+controls.addEventListener("start",()=>{goal=null;stopAuto()});
+function camStep(dt,tg,d){
+ const k=1-Math.exp(-dt*3),prev=controls.target.clone();
+ controls.target.lerp(tg,k);camera.position.add(controls.target.clone().sub(prev));
+ const off=camera.position.clone().sub(controls.target),len=off.length();
+ camera.position.copy(controls.target).addScaledVector(off.normalize(),len+(d-len)*k);
+}
+function zoom(f){stopAuto();if(active()&&opt.follow){followD=THREE.MathUtils.clamp(followD*f,3,24);return}const d=THREE.MathUtils.clamp(camera.position.distanceTo(controls.target)*f,controls.minDistance,controls.maxDistance);goal={t:(goal?goal.t:controls.target).clone(),d}}
+function spin(a){stopAuto();spinRem+=a}
+
+let started=false;
+function resize(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(!started)home(true)}
+new ResizeObserver(resize).observe(view);resize();started=true;
+
+/* perjalanan */
+const SEG=[
+ {id:"mulut",c:mouthC,k:[[0,0],[1.5,.69],[4.4,.7],[5.3,1]],p:1.5,say:"Nyam! Aku dikunyah gigi dan dibasahi air liur."},
+ {id:"kerongkongan",c:esoC,k:[[0,0],[3.2,1]],p:.7,say:"Wuuush! Aku didorong turun oleh gerak peristaltik."},
+ {id:"lambung",c:stoC,k:[[0,0],[1.4,.42],[5.6,.5],[7.2,1]],p:1.5,say:"Aku diaduk-aduk dan dicampur asam lambung sampai jadi bubur!"},
+ {id:"usushalus",c:siC,k:[[0,0],[13,1]],p:3.2,say:"Sari makananku diserap jonjot usus masuk ke darah!"},
+ {id:"ususbesar",c:liC,k:[[0,0],[8.5,1]],p:1.6,say:"Airku diserap kembali. Aku jadi makin padat…"},
+ {id:"rektum",c:reC,k:[[0,0],[1,.6],[3,.66],[3.6,1]],p:1,say:"Aku menunggu di sini sampai waktunya buang air besar."},
+ {id:"anus",c:anC,k:[[0,0],[.9,.3],[2.4,1]],p:.5,say:"Dadah! Aku keluar sebagai feses."}
+];
+const MIN=SEG.map(s=>INFO[s.id].min),CUM=MIN.map((_,i)=>MIN.slice(0,i).reduce((a,b)=>a+b,0));
+const COL=[0xfffaf0,0xf6ecd0,0xe9cf86,0xd8b35c,0x8b5a2b,0x7a4b22,0x7a4b22].map(c=>new THREE.Color(c));
+const opt={learn:true,follow:true,speed:1};
+const J={state:"idle",seg:0,el:0,arr:false,pt:0,plop:false};
+const active=()=>food.visible&&(J.state==="play"||J.state==="wait"||J.state==="pause");
+function kt(k,e){if(e<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(e<=k[i][0]){const[a,v0]=k[i-1],[b,v1]=k[i],u=(e-a)/(b-a);return v0+(v1-v0)*u*u*(3-2*u)}return k[k.length-1][1]}
+const lastS={};
+function S(n,gap=0){const t=U.time.value;if(gap&&lastS[n]&&t-lastS[n]<gap)return;lastS[n]=t;window.SND&&SND.sfx(n)}
+function setState(s){J.state=s;DIG.state(s)}
+function enter(i){J.seg=i;J.el=0;J.arr=false;J.plop=false;if(SEG[i].id==="kerongkongan")S("gulp")}
+function goTo(i){if(i>=SEG.length){finish();return}stopAuto();goal=null;food.visible=true;fM.opacity=1;enter(Math.max(0,i));setState("play")}
+function finish(){food.visible=false;U.food.value.set(0,99,0);bubble.style.opacity=0;setState("done");DIG.finish();S("win");home()}
+function reset(){food.visible=false;U.food.value.set(0,99,0);bubble.style.opacity=0;setState("idle");home()}
+function toggle(){const s=J.state;if(s==="idle"||s==="done")goTo(0);else if(s==="play")setState("pause");else setState("play")}
+function next(){if(J.state==="idle"||J.state==="done")goTo(0);else goTo(J.seg+1)}
+function prev(){if(J.state==="idle"||J.state==="done")return;goTo(J.seg-1)}
+let selId=null,selOrg=null,hover=null,sayTxt="";
+const tmp=V(0,0,0),cA=new THREE.Color();
+function journey(dt){
+ if(!active())return;
+ const s=SEG[J.seg];
+ if(J.state==="play"){
+  J.el+=dt*opt.speed;
+  if(!J.arr&&J.el>=s.p){J.arr=true;if(opt.learn){J.el=s.p;setState("wait");DIG.arrive(s.id,true)}else DIG.arrive(s.id,false)}
+ }
+ const end=s.k[s.k.length-1][0],t=Math.min(1,kt(s.k,J.el));
+ s.c.getPointAt(t,tmp);
+ const e=J.el,act=J.state==="play";
+ let scl=1,sq=1;cA.copy(COL[J.seg]);
+ if(s.id==="mulut"){const ch=e>1.5&&e<4.4;jaw.position.y=ch?-.05*Math.abs(Math.sin(e*7)):0;if(ch){sq=1-.25*Math.abs(Math.sin(e*7));cA.lerpColors(COL[0],COL[1],(e-1.5)/2.9);if(act){S("chew",.45);if(Math.random()<dt*6)emit(tmp,0x9fd8ff,2,.6)}}scl=e>4.4?.88:1}
+ else jaw.position.y=0;
+ if(s.id==="kerongkongan")scl=.88;
+ if(s.id==="lambung"){scl=.88;const h=e>1.4&&e<5.6;churn.value+=((h?1:0)-churn.value)*.1;if(h){const a=U.time.value*3;tmp.x+=Math.cos(a)*.16;tmp.y+=Math.sin(a)*.1;sq=1+.12*Math.sin(U.time.value*9);cA.lerpColors(COL[1],COL[2],(e-1.4)/4.2);if(act){S("gurgle",1.3);if(Math.random()<dt*5)emit(tmp,0xc8e64a,2,.35,1)}}}
+ else churn.value*=.9;
+ if(s.id==="usushalus"){scl=.88-.2*t;cA.lerpColors(COL[2],COL[3],t);if(act&&e>2.8){S("ping",.4);if(Math.random()<dt*9)emit(tmp,Math.random()<.5?0xffd34d:0xff5a6e,1,.9)}}
+ if(s.id==="ususbesar"){scl=.68-.06*t;cA.lerpColors(COL[3],COL[4],Math.min(1,t*1.5));if(act){S("drop",.6);if(Math.random()<dt*7)emit(tmp,0x5ab8ff,1,.8)}}
+ if(s.id==="rektum")scl=.62;
+ if(s.id==="anus"){scl=.62*(t<.35?1:Math.max(0,1-(t-.35)/.65));fM.opacity=Math.min(1,scl/.62+.2);if(t>.35&&!J.plop){J.plop=true;S("plop")}}
+ food.position.copy(tmp);food.scale.set(scl/Math.sqrt(sq),scl*sq,scl/Math.sqrt(sq));fM.color.copy(cA);
+ U.food.value.copy(tmp);U.bulge.value=(s.id==="mulut"||s.id==="anus"&&t>.35)?0:1;
+ sayTxt=s.id==="usushalus"&&e<2.8?"Cairan empedu dari hati dan enzim pankreas datang membantu!":s.say;
+ J.pt=s.id==="usushalus"&&e<2.8?1:0;
+ DIG.clock(s.id,CUM[J.seg]+MIN[J.seg]*Math.min(1,e/end));
+ if(J.state==="play"&&J.el>=end){if(J.seg+1>=SEG.length)finish();else enter(J.seg+1)}
+}
+function overlays(){
+ const w=view.clientWidth,h=view.clientHeight,v=V(0,0,0);
+ for(const l of LAB){
+  const hide=l.isPart?INFO[l.id].org!==selOrg:(selOrg===l.id&&INFO[l.id].parts.length>0);
+  l.el.classList.toggle("hide",hide);if(hide)continue;
+  v.copy(l.p).project(camera);l.el.style.transform=`translate(${(v.x+1)/2*w}px,${(1-v.y)/2*h}px)`;l.el.style.visibility=v.z>1?"hidden":"visible";
+ }
+ if(active()){
+  v.copy(food.position).project(camera);bubble.textContent=sayTxt;bubble.style.opacity=1;
+  const x=Math.min(w-120,Math.max(120,(v.x+1)/2*w)),y=Math.max(70,(1-v.y)/2*h-70*(.6+food.scale.y*.5));
+  bubble.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`;
+ }else bubble.style.opacity=0;
+}
+function glow(){
+ const t=U.time.value;
+ for(const id in ORGS){
+  let g=0;const o=INFO[id].org||id;
+  if(id===selId)g=.25+.17*Math.sin(t*4);else if(o===selOrg&&selId===selOrg)g=.2+.15*Math.sin(t*4);else if(o===selOrg)g=.06;
+  if(id===hover)g=Math.max(g,.2);
+  if(J.pt&&(o==="hati"||o==="pankreas"))g=Math.max(g,.3+.25*Math.sin(t*6));
+  for(const m of ORGS[id]){m.emissive.copy(m.color);m.emissiveIntensity=g}
+ }
+}
+/* sentuh */
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+function hit(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);const h=ray.intersectObjects(pick,false)[0];return h?h.object.userData.id:null}
+let down=null;
+cv.addEventListener("pointerdown",e=>{down={x:e.clientX,y:e.clientY,t:performance.now()}});
+cv.addEventListener("pointerup",e=>{if(!down)return;const d=Math.hypot(e.clientX-down.x,e.clientY-down.y);if(d<8&&performance.now()-down.t<600){const id=hit(e);if(id){S("click");DIG.select(id);focus(DIG.orgOf(id));stopAuto()}}down=null});
+cv.addEventListener("pointermove",e=>{
+ if(e.pointerType!=="mouse"||e.buttons){tip.style.opacity=0;return}
+ hover=hit(e);cv.style.cursor=hover?"pointer":"grab";
+ if(hover){const r=view.getBoundingClientRect();const o=DIG.orgOf(hover);tip.textContent=hover===o?INFO[o].n:`${INFO[hover].n.replace(/ \(.*\)/,"")} · ${INFO[o].n}`;tip.style.transform=`translate(${e.clientX-r.left+14}px,${e.clientY-r.top+14}px)`;tip.style.opacity=1}else tip.style.opacity=0;
+});
+cv.addEventListener("pointerleave",()=>{hover=null;tip.style.opacity=0});
+
+/* loop */
+let last=performance.now();
+function loop(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;U.time.value+=dt;
+ journey(dt);
+ for(const m of parts)if(m.visible){m.userData.life-=dt*1.2;if(m.userData.life<=0){m.visible=false;continue}m.position.addScaledVector(m.userData.v,dt);m.material.opacity=m.userData.life}
+ if(active()&&opt.follow)camStep(dt,food.position,followD);else if(goal){camStep(dt,goal.t,goal.d);if(controls.target.distanceTo(goal.t)<.01&&Math.abs(camera.position.distanceTo(controls.target)-goal.d)<.02)goal=null}
+ if(spinRem){const s=Math.sign(spinRem)*Math.min(Math.abs(spinRem),dt*2.5);spinRem-=s;if(Math.abs(spinRem)<1e-4)spinRem=0;camera.position.sub(controls.target).applyAxisAngle(V(0,1,0),s).add(controls.target)}
+ if(food.visible)food.lookAt(camera.position);
+ if(!active()){U.bulge.value*=.9;churn.value*=.9}
+ glow();controls.update();renderer.render(scene,camera);overlays();
+ requestAnimationFrame(loop);
+}
+document.getElementById("loading").remove();
+requestAnimationFrame(loop);
+
+window.DIG3={toggle,reset,next,prev,focus,zoom,spin,
+ home:()=>{stopAuto();home()},
+ pause:()=>{if(J.state==="play")setState("pause")},
+ wake:()=>{if(!touched)controls.autoRotate=true;setTimeout(()=>document.getElementById("hint").classList.add("gone"),10000)},
+ setSel:id=>{selId=id;selOrg=id?DIG.orgOf(id):null},
+ opt:(k,v)=>{opt[k]=v;if(k==="learn"&&!v&&J.state==="wait")setState("play");if(k==="follow"&&!v)home()}};
+if(document.getElementById("intro").hidden)window.DIG3.wake();
+}
+</script>
+</body>
+</html>
